@@ -229,6 +229,7 @@ export async function exportChart({
   start,
   end,
   code,
+  title = "",
   palette,
   pending,
 }) {
@@ -246,7 +247,7 @@ export async function exportChart({
   c.fillRect(0, 0, w, h);
   c.fillStyle = palette.ink;
   c.font = "bold 34px 'Segoe UI',sans-serif";
-  c.fillText("Heartmate · 全员心率", 42, 62);
+  c.fillText(title.trim() || "Heartmate · 全员心率", 42, 62, w - 84);
   c.font = "18px 'Segoe UI',sans-serif";
   c.fillStyle = palette.text;
   const when = (t) =>

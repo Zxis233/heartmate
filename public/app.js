@@ -312,6 +312,7 @@ function exitRoom(message = "") {
   $("entry-status").textContent = message;
   $("notice").textContent = "";
   $("export-dialog").close();
+  $("export-title").value = "";
   $("rename-dialog").close();
   self = instance = prefix = "";
   started = lastSeen = retry = 0;
@@ -458,9 +459,7 @@ function render() {
       document.createTextNode(fresh ? latest[1] + " " : "— "),
       node("small", "BPM"),
     );
-    v.stamp.textContent = latest
-      ? "更新于 " + hms(latest[0])
-      : "等待心率读数";
+    v.stamp.textContent = latest ? "更新于 " + hms(latest[0]) : "等待心率读数";
     draw(v.canvas, [m], traces, axisStart, end, { small: true, palette: t });
   }
 }
@@ -507,7 +506,8 @@ $("export").onclick = () => {
     (pending.size ? " · 含待归档读数" : "");
   $("export-dialog").showModal();
 };
-$("save-png").onclick = async (e) => {
+$("cancel-export").onclick = () => $("export-dialog").close();
+$("export-form").onsubmit = async (e) => {
   e.preventDefault();
   try {
     await exportChart({
@@ -516,6 +516,7 @@ $("save-png").onclick = async (e) => {
       start: started,
       end: serverNow(),
       code: current.code,
+      title: $("export-title").value,
       palette: $("export-look").value === "current" ? theme() : themes.light,
       pending: pending.size > 0,
     });

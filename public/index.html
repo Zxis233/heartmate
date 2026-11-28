@@ -110,15 +110,18 @@
     </form>
   </dialog>
   <dialog id="export-dialog">
-    <form method="dialog">
+    <form id="export-form" method="dialog">
       <h2>导出整场总图</h2>
       <p class="meta" id="export-period"></p>
+      <label for="export-title">图片标题</label>
+      <input id="export-title" type="text" maxlength="40" placeholder="Heartmate · 全员心率" />
       <label for="export-look">图片外观</label><select id="export-look">
         <option value="light">白底</option>
         <option value="current">使用当前外观</option>
       </select>
       <div class="actions">
-        <button value="cancel">取消</button><button class="primary" value="save" id="save-png">保存 PNG</button>
+        <button type="button" id="cancel-export">取消</button><button class="primary" type="submit" id="save-png">保存
+          PNG</button>
       </div>
     </form>
   </dialog>
