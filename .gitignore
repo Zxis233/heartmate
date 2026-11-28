@@ -1,4 +1,5 @@
 node_modules/
+public/fonts/misans/
 .wrangler/
 esing.toml
 .dev.vars

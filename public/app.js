@@ -569,6 +569,7 @@ function preview() {
   }
   draw($("preview-chart"), demoMembers, demoTraces, demoStart, demoStart + 300);
 }
+document.fonts.addEventListener("loadingdone", schedule);
 window.addEventListener("appearancechange", () => {
   if (mounted) buildMembers();
   schedule();

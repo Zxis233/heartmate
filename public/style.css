@@ -41,8 +41,7 @@ body {
   background: var(--page);
   color: var(--ink);
   font:
-    16px/1.55 "DM Sans",
-    "Segoe UI",
+    16px/1.55 "MiSans VF",
     "Microsoft YaHei",
     system-ui,
     sans-serif;
@@ -341,9 +340,8 @@ canvas {
 }
 
 #copy-code {
-  font:
-    600 0.9rem ui-monospace,
-    monospace;
+  font-size: 0.9rem;
+  font-weight: 600;
   letter-spacing: 0.09em;
   padding: 2px 7px;
   background: var(--surface);

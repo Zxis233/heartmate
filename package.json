@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "postinstall": "node scripts/prepare-fonts.mjs",
     "dev": "wrangler dev --config esing.toml",
     "deploy": "wrangler deploy --config esing.toml",
     "check:worker": "wrangler deploy --dry-run --config esing.toml",
@@ -10,5 +11,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "misans": "5.0.0"
   }
 }

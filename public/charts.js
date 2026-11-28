@@ -1,4 +1,5 @@
 export const symbols = ["●", "▲", "■", "◆", "+"];
+const chartFont = '"MiSans VF", "Microsoft YaHei", system-ui, sans-serif';
 export const themes = {
   light: {
     bg: "#ffffff",
@@ -144,7 +145,7 @@ export function draw(canvas, members, traces, start, end, options = {}) {
   const x = (t) =>
     left + ((right - left) * (t - start)) / Math.max(1, end - start);
   const y = (bpm) => bottom - ((bottom - top) * (bpm - low)) / (high - low);
-  ctx.font = (small ? "10" : "12") + "px 'Segoe UI',sans-serif";
+  ctx.font = (small ? "10px " : "12px ") + chartFont;
   ctx.fillStyle = palette.text;
   ctx.strokeStyle = palette.grid;
   ctx.lineWidth = 1;
@@ -233,6 +234,24 @@ export async function exportChart({
   palette,
   pending,
 }) {
+  const heading = title.trim() || "Heartmate · 全员心率";
+  const when = (t) =>
+    new Date(t * 1000).toLocaleString("zh-CN", { hour12: false });
+  const period = "房间 " + code + "    " + when(start) + " — " + when(end);
+  const pendingLabel = pending ? "含尚未归档的时段" : "";
+  const headingFont = "bold 34px " + chartFont;
+  const labelFont = "18px " + chartFont;
+  // A custom title or nickname may need a font subset the page hasn't used yet.
+  await Promise.allSettled([
+    document.fonts.load(headingFont, heading),
+    document.fonts.load(
+      labelFont,
+      period +
+        pendingLabel +
+        members.map((m) => m.name).join("") +
+        "BPM0123456789:",
+    ),
+  ]);
   const w = 1440,
     columns = 4,
     legendRows = Math.ceil(members.length / columns);
@@ -246,18 +265,12 @@ export async function exportChart({
   c.fillStyle = palette.bg;
   c.fillRect(0, 0, w, h);
   c.fillStyle = palette.ink;
-  c.font = "bold 34px 'Segoe UI',sans-serif";
-  c.fillText(title.trim() || "Heartmate · 全员心率", 42, 62, w - 84);
-  c.font = "18px 'Segoe UI',sans-serif";
+  c.font = headingFont;
+  c.fillText(heading, 42, 62, w - 84);
+  c.font = labelFont;
   c.fillStyle = palette.text;
-  const when = (t) =>
-    new Date(t * 1000).toLocaleString("zh-CN", { hour12: false });
-  c.fillText(
-    "房间 " + code + "    " + when(start) + " — " + when(end),
-    44,
-    103,
-  );
-  if (pending) c.fillText("含尚未归档的时段", 44, 131);
+  c.fillText(period, 44, 103);
+  if (pendingLabel) c.fillText(pendingLabel, 44, 131);
   members.forEach((m, i) => {
     const x = 44 + (i % columns) * 345,
       y = 158 + Math.floor(i / columns) * 34;

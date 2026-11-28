@@ -4,6 +4,8 @@
 
 ## 本地运行
 
+网页、实时图表和 PNG 导出使用小米 MiSans 字体。安装依赖时会从 [misans](https://www.npmjs.com/package/misans) 复制简体中文可变字体，随站点静态资源提供。
+
 使用 Node.js 22.12+ 或 24 LTS。在仓库根目录运行以下 PowerShell 命令。首次从 GitHub 克隆时先复制配置，本机已有 `esing.toml` 时直接使用。
 
 ```powershell
