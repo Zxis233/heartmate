@@ -14,6 +14,8 @@ npm run dev
 
 打开 Wrangler 输出的 localhost 地址。用另一浏览器或独立标签页输入同一个房间号即可加入。刷新当前标签页会恢复原席位。默认空房保留 30 分钟；本地可在 `.dev.vars` 中设置 `ROOM_IDLE_SECONDS=1800` 或缩短时间验证清理。
 
+在 `esing.toml` 的 `[vars]` 中设置 `ROOM_CODE_LENGTH = "4"` 可调整新房间号的长度，支持 3 至 8 的整数。未设置或值无效时使用 4 位。调整后，已有房间仍可用原房间号加入或重连。
+
 ```powershell
 npm test
 npm run check:worker

@@ -2,6 +2,9 @@ name = "heartmate"
 main = "src/worker.js"
 compatibility_date = "2026-05-01"
 
+[vars]
+ROOM_CODE_LENGTH = "4"
+
 [assets]
 directory = "./public"
 binding = "ASSETS"

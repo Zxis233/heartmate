@@ -70,8 +70,8 @@ $("entry-form").onsubmit = async (e) => {
       const response = await fetch("/api/rooms", { method: "POST" });
       if (!response.ok) throw new Error("创建失败，请重试");
       code = (await response.json()).code;
-    } else if (!/^[2-9A-HJ-NP-Z]{8}$/.test(code))
-      throw new Error("请输入 8 位房间号");
+    } else if (!/^[2-9A-HJ-NP-Z]{3,8}$/.test(code))
+      throw new Error("请输入 3 至 8 位的有效房间号");
     localStorage.setItem("heartmate.nickname", name);
     current = { name, code, token: crypto.randomUUID() };
     connect();

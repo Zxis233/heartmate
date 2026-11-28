@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
 const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
-const codePattern = /^\/api\/rooms\/([2-9A-HJ-NP-Z]{8})$/;
+const codePattern = /^\/api\/rooms\/([2-9A-HJ-NP-Z]{3,8})$/;
 const grace = 20_000;
 
 function json(data, status = 200) {
@@ -36,9 +36,11 @@ export default {
     if (origin && origin !== url.origin)
       return json({ error: "来源无效" }, 403);
     if (url.pathname === "/api/rooms" && request.method === "POST") {
+      const setting = String(env.ROOM_CODE_LENGTH ?? "").trim();
+      const codeLength = /^[3-8]$/.test(setting) ? Number(setting) : 4;
       for (let attempt = 0; attempt < 5; attempt++) {
         const code = Array.from(
-          crypto.getRandomValues(new Uint8Array(8)),
+          crypto.getRandomValues(new Uint8Array(codeLength)),
           (n) => alphabet[n % 32],
         ).join("");
         const result = await env.ROOMS.getByName(code).fetch(

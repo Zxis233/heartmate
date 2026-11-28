@@ -74,7 +74,7 @@ test(
       inspectorPort: 0,
       persist: false,
       local: true,
-      vars: { ROOM_IDLE_SECONDS: "2" },
+      vars: { ROOM_IDLE_SECONDS: "2", ROOM_CODE_LENGTH: "3" },
       logLevel: "error",
       experimental: {
         disableExperimentalWarning: true,
@@ -92,6 +92,7 @@ test(
     const response = await fetch(origin + "/api/rooms", { method: "POST" });
     assert.equal(response.status, 201);
     const { code } = await response.json();
+    assert.match(code, /^[2-9A-HJ-NP-Z]{3}$/);
     function join(name, token) {
       const c = client(
         origin.replace("http:", "ws:") +
