@@ -1,0 +1,14 @@
+{
+  "name": "heartmate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config esing.toml",
+    "deploy": "wrangler deploy --config esing.toml",
+    "check:worker": "wrangler deploy --dry-run --config esing.toml",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
