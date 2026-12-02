@@ -349,7 +349,9 @@ canvas {
 #copy-code {
   display: inline-flex;
   align-items: baseline;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  min-width: 0;
   border: 0;
   padding: 0;
   background: none;
@@ -361,15 +363,46 @@ canvas {
   font-variant-numeric: tabular-nums;
 }
 
-#copy-code small {
+#code-text {
+  overflow-wrap: anywhere;
+}
+
+.copy-label {
+  display: grid;
+  margin-inline-start: auto;
   font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0;
+  text-align: start;
+  white-space: nowrap;
   color: var(--muted);
 }
 
-#copy-code:hover small {
+.copy-label > span {
+  grid-area: 1 / 1;
+}
+
+#copy-confirmation,
+#copy-code[data-copied] .copy-label > :first-child {
+  opacity: 0;
+}
+
+#copy-code[data-copied] #copy-confirmation {
+  opacity: 1;
+}
+
+#copy-code:hover .copy-label,
+#copy-code[data-copied] .copy-label {
   color: var(--accent);
+}
+
+#copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .room-title .meta {

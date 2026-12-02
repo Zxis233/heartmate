@@ -62,8 +62,17 @@
     <section id="room" hidden>
       <div class="room-head">
         <div class="room-title">
-          <h1>房间 <button id="copy-code" title="复制房间号"><span id="code-text"></span><small>复制</small></button>
+          <h1>
+            房间
+            <button id="copy-code" type="button" title="复制房间号">
+              <span id="code-text"></span>
+              <small class="copy-label">
+                <span>复制</span>
+                <span id="copy-confirmation" aria-hidden="true">已复制房间号</span>
+              </small>
+            </button>
           </h1>
+          <span id="copy-status" role="status"></span>
           <p class="meta"><span id="count"></span><span id="elapsed"></span></p>
         </div>
         <div class="actions">

@@ -50,6 +50,7 @@ let prefix = "",
   pending = new Map(),
   inflight = new Map(),
   noticeTimer,
+  copyTimer,
   frame,
   leaveRequested = false;
 const serverNow = () => Math.floor((Date.now() + offset) / 1000);
@@ -374,6 +375,7 @@ function connect() {
 }
 function exitRoom(message = "") {
   clearTimeout(reconnectTimer);
+  clearCopyFeedback();
   releaseSeat();
   const old = socket;
   socket = null;
@@ -422,13 +424,26 @@ $("leave").onclick = () => {
   finishLeave();
   if (mounted && pending.size) status("正在补传本机读数…");
 };
+function clearCopyFeedback() {
+  clearTimeout(copyTimer);
+  $("copy-code").removeAttribute("data-copied");
+  $("copy-status").textContent = "";
+}
+
 $("copy-code").onclick = async () => {
+  const room = current;
+  if (!room) return;
   try {
-    await navigator.clipboard.writeText(current.code);
-    status("已复制房间号");
+    await navigator.clipboard.writeText(room.code);
   } catch {
-    status("房间号 " + current.code);
+    if (current === room) status("房间号 " + room.code);
+    return;
   }
+  if (current !== room) return;
+  clearTimeout(copyTimer);
+  $("copy-code").setAttribute("data-copied", "");
+  $("copy-status").textContent = $("copy-confirmation").textContent;
+  copyTimer = setTimeout(clearCopyFeedback, 2500);
 };
 
 $("cancel-rename").onclick = () => $("rename-dialog").close();
