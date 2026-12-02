@@ -61,47 +61,42 @@
     </section>
     <section id="room" hidden>
       <div class="room-head">
-        <div>
-          <div class="room-code">
-            房间号 <button id="copy-code" title="复制房间号"></button>
-          </div>
-          <h1>房间总览</h1>
+        <div class="room-title">
+          <h1>房间 <button id="copy-code" title="复制房间号"><span id="code-text"></span><small>复制</small></button>
+          </h1>
+          <p class="meta"><span id="count"></span><span id="elapsed"></span></p>
         </div>
         <div class="actions">
-          <button id="device" class="primary">连接并共享心率</button><button id="leave">离开房间</button>
+          <span id="device-state" class="meta"></span><button id="device" class="primary">连接手环</button><button
+            id="leave">退出房间</button>
         </div>
       </div>
       <div class="room-status">
-        <span id="network"></span><span id="device-state"></span><span id="notice" role="status"></span>
+        <span id="network"></span><span id="notice" role="status"></span>
+      </div>
+      <div id="cards"></div>
+      <div class="cards-foot">
+        <button id="toggle-left" class="quiet" aria-pressed="false" hidden></button>
       </div>
       <section class="panel chart-panel">
         <div class="card-head">
           <div>
-            <h2>全员心率</h2>
+            <h2>全员曲线</h2>
             <p class="meta" id="period"></p>
           </div>
           <div class="actions">
             <select id="range" aria-label="查看范围">
               <option value="recent">最近 10 分钟</option>
               <option value="all">整场</option>
-            </select><button id="export">导出 PNG</button>
+            </select><button id="export">保存图片</button>
           </div>
         </div>
-        <div id="legend" class="legend"></div>
         <div class="plot-wrap">
           <canvas id="total-chart" tabindex="0" aria-label="全员心率图。点选时刻或使用左右方向键查看读数"></canvas>
-          <div id="empty-chart">等待心率记录</div>
+          <div id="empty-chart">连上手环，曲线就会出现在这里</div>
         </div>
         <div id="inspector" class="inspector" aria-live="polite"></div>
       </section>
-      <div class="members-head">
-        <h2>成员心率</h2>
-        <div class="actions">
-          <span id="count" class="meta"></span><button id="toggle-left" class="quiet" aria-pressed="false"
-            hidden></button>
-        </div>
-      </div>
-      <div id="cards"></div>
     </section>
   </main>
   <dialog id="rename-dialog">

@@ -227,8 +227,8 @@ function keepSample(bpm) {
 }
 const sensor = new HeartSensor(keepSample, (on, label) => {
   nextBreak = true;
-  $("device-state").textContent = label;
-  $("device").textContent = on ? "停止共享" : "连接并共享心率";
+  $("device-state").textContent = on || label !== "已停止共享" ? label : "";
+  $("device").textContent = on ? "断开手环" : "连接手环";
   if (mounted) {
     send({ type: "device", on });
     if (!on) flush(true);
@@ -242,7 +242,7 @@ $("device").onclick = async () => {
   if (connectingDevice) return;
   connectingDevice = true;
   $("device").disabled = true;
-  $("device-state").textContent = "选择心率设备…";
+  $("device-state").textContent = "正在选择手环…";
   try {
     await sensor.connect();
   } catch (e) {
@@ -314,11 +314,11 @@ function connect() {
       $("lobby").hidden = true;
       $("room").hidden = false;
       $("entry-status").textContent = "";
-      $("network").textContent = "已连接房间";
-      $("copy-code").textContent = current.code;
+      $("network").textContent = "";
+      $("code-text").textContent = current.code;
       $("device-state").textContent = sensor.active
         ? sensor.device?.name || "手环已连接"
-        : "等待连接手环";
+        : "";
       for (const r of m.tail) add(r.id, r.points);
       loadQueue(m.previous || []);
       flush(true);
@@ -403,7 +403,6 @@ function exitRoom(message = "") {
   inflight.clear();
   cardViews.clear();
   $("cards").replaceChildren();
-  $("legend").replaceChildren();
   $("range").value = "recent";
   preview();
 }
@@ -447,40 +446,42 @@ $("rename-form").onsubmit = (event) => {
 };
 
 function buildMembers() {
-  $("legend").replaceChildren();
   $("cards").replaceChildren();
   cardViews.clear();
   for (const m of members) {
-    const label = m.name + (m.id === self ? "（我）" : "");
-    const swatch = () => {
-      const s = node("span", symbols[m.color], "swatch");
-      s.style.color = theme().colors[m.color];
-      return s;
-    };
-    const btn = node("button");
-    btn.append(swatch(), document.createTextNode(label));
-    btn.setAttribute("aria-pressed", focus === m.id);
-    btn.onclick = () => {
+    const mine = m.id === self;
+    const swatch = node("span", symbols[m.color], "swatch");
+    swatch.style.color = theme().colors[m.color];
+    const card = node("article", null, "member-card" + (mine ? " self" : ""));
+    card.tabIndex = 0;
+    card.title = "在全员曲线里突出显示";
+    card.setAttribute("aria-pressed", focus === m.id);
+    const toggleFocus = () => {
       focus = focus === m.id ? null : m.id;
       buildMembers();
       schedule();
     };
-    $("legend").append(btn);
-    const card = node("article", null, "member-card"),
-      head = node("header"),
-      name = node(m.id === self ? "button" : "strong");
-    if (m.id === self) {
-      name.className = "member-name";
+    card.onclick = toggleFocus;
+    card.onkeydown = (e) => {
+      if (e.target !== card || (e.key !== "Enter" && e.key !== " ")) return;
+      e.preventDefault();
+      toggleFocus();
+    };
+    const head = node("header"),
+      name = node(mine ? "button" : "strong", null, "member-name");
+    name.append(swatch, document.createTextNode(m.name));
+    if (mine) {
       name.title = "修改昵称";
-      name.onclick = () => {
+      name.onclick = (e) => {
+        e.stopPropagation();
         $("new-name").value = current.name;
         $("rename-dialog").showModal();
         $("new-name").select();
       };
-    }
-    name.append(swatch(), document.createTextNode(" " + label));
+      head.append(name, node("span", "我", "tag"));
+    } else head.append(name);
     const state = node("span", null, "member-state");
-    head.append(name, state);
+    head.append(state);
     const reading = node("div", null, "reading"),
       stamp = node("p", null, "meta"),
       canvas = node("canvas");
@@ -489,8 +490,12 @@ function buildMembers() {
     $("cards").append(card);
     cardViews.set(m.id, { card, reading, stamp, canvas, state });
   }
-  $("count").textContent =
-    members.filter((m) => m.online).length + " / 5 人在线";
+  for (let i = 0; i < 5; i++) {
+    const slot = node("div", null, "slot");
+    slot.append(node("span", "空位"));
+    $("cards").append(slot);
+  }
+  $("count").textContent = members.filter((m) => m.online).length + "/5 在线";
 }
 
 function render() {
@@ -509,9 +514,15 @@ function render() {
     focus,
     selected,
   });
-  $("period").textContent = hhmm(start) + " – " + hhmm(end) + " · 每分钟刻度";
-  $("empty-chart").hidden = [...traces.values()].some((s) => s.points.length);
-  $("export").disabled = !historyReady || !$("empty-chart").hidden;
+  const hasData = [...traces.values()].some((s) => s.points.length);
+  const minutes = Math.floor((now - started) / 60);
+  $("elapsed").textContent =
+    minutes < 1 ? "刚开" : "已开 " + minutes + " 分钟";
+  $("period").textContent = hhmm(start) + " – " + hhmm(end);
+  $("empty-chart").hidden = hasData;
+  $("total-chart").classList.toggle("blank", !hasData);
+  $("export").hidden = !hasData;
+  $("export").disabled = !historyReady;
   const info = $("inspector");
   info.replaceChildren();
   if (selected !== null) {
@@ -520,8 +531,9 @@ function render() {
       const p = traces.get(m.id)?.at(selected, axisStart);
       info.append(node("span", m.name + "  " + (p ? p[1] + " BPM" : "无数据")));
     }
-  } else info.textContent = "点选时刻查看全员读数";
-  let collapsed = 0;
+  } else if (hasData) info.textContent = "点图上任意位置，看那一刻每个人的心率";
+  let collapsed = 0,
+    shown = 0;
   for (const m of members) {
     const v = cardViews.get(m.id);
     if (!v) continue;
@@ -533,27 +545,37 @@ function render() {
     if (stale) collapsed++;
     v.card.hidden = stale && !showLeft;
     if (v.card.hidden) continue;
+    shown++;
     const online = m.id === self ? sensor.active : m.device && !!socket;
     const fresh = online && latest && now - latest[0] <= 8;
-    v.state.textContent = !m.online
-      ? "已离开"
+    const label = !m.online
+      ? "已退出"
       : !online
-        ? "未共享"
+        ? m.id === self
+          ? "还没连手环"
+          : "没连手环"
         : fresh
-          ? "共享中"
-          : "等待设备读数";
+          ? ""
+          : "信号断了";
+    v.state.textContent = !m.online ? "已退出" : "";
+    v.card.classList.toggle("idle", !fresh);
     v.reading.replaceChildren(
-      document.createTextNode(fresh ? latest[1] + " " : "— "),
+      document.createTextNode(fresh ? latest[1] : "--"),
       node("small", "BPM"),
     );
-    v.stamp.textContent = latest ? "更新于 " + hms(latest[0]) : "等待心率读数";
-    draw(v.canvas, [m], traces, axisStart, end, { small: true, palette: t });
+    v.stamp.textContent =
+      label && m.online ? label : latest ? "更新于 " + hms(latest[0]) : "";
+    v.canvas.hidden = !traces.get(m.id)?.points.length;
+    if (!v.canvas.hidden)
+      draw(v.canvas, [m], traces, axisStart, end, { small: true, palette: t });
   }
+  for (const [i, slot] of [...$("cards").querySelectorAll(".slot")].entries())
+    slot.hidden = i >= 5 - shown;
   const toggle = $("toggle-left");
   toggle.hidden = !collapsed;
   toggle.textContent = showLeft
-    ? "收起已离开成员"
-    : "显示已离开成员（" + collapsed + "）";
+    ? "收起已退出的人"
+    : "还有 " + collapsed + " 人已退出";
   toggle.setAttribute("aria-pressed", showLeft);
 }
 function schedule() {
