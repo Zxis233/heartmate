@@ -1,31 +1,33 @@
 :root {
   color-scheme: light;
-  --page: #f4f7f6;
-  --panel: #fff;
-  --surface: #edf2ef;
-  --ink: #172a24;
-  --sub: #526860;
-  --muted: #596e65;
-  --rule: #d6e0db;
-  --accent: #08644e;
-  --button: #08644e;
-  --on-button: #fff;
-  --lift: 0 12px 42px #183b2710;
+  --page: #fbf5f8;
+  --panel: #ffffff;
+  --surface: #f6eaf0;
+  --ink: #1f1419;
+  --sub: #63545b;
+  --muted: #6f6068;
+  --rule: #ecdde4;
+  --accent: #be185d;
+  --button: #be185d;
+  --button-hover: #9d174d;
+  --on-button: #ffffff;
+  --overlay: 0 24px 60px #1f141926;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #10161c;
-  --panel: #151a22;
-  --surface: #202b32;
-  --ink: #edf5f1;
-  --sub: #b9c9c3;
-  --muted: #a4b8b0;
-  --rule: #354149;
-  --accent: #70dbb3;
-  --button: #8de5c2;
-  --on-button: #11291e;
-  --lift: none;
+  --page: #161012;
+  --panel: #1e1419;
+  --surface: #2a1d23;
+  --ink: #fbeff4;
+  --sub: #cdb8c2;
+  --muted: #a5929b;
+  --rule: #3a2a31;
+  --accent: #f472b6;
+  --button: #f472b6;
+  --button-hover: #f9a8d4;
+  --on-button: #2a0a19;
+  --overlay: 0 24px 60px #00000080;
 }
 
 * {
@@ -54,14 +56,14 @@ p {
 }
 
 h1 {
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   line-height: 1.2;
   font-size: clamp(2.2rem, 3.4vw, 3.6rem);
 }
 
 h2 {
   font-size: 1.2rem;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 
 button,
@@ -80,7 +82,7 @@ button,
 select,
 input {
   border: 1px solid var(--rule);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--panel);
   padding: 0.57rem 0.95rem;
 }
@@ -108,6 +110,11 @@ button:disabled {
   color: var(--on-button);
   font-weight: 650;
   border-color: transparent;
+}
+
+.primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--button-hover);
 }
 
 .mast {
@@ -146,14 +153,14 @@ main {
   gap: 10px;
   font-size: 1.5rem;
   font-weight: 750;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.03em;
 }
 
 .brand-mark {
   width: 36px;
   height: 36px;
-  border-radius: 11px;
-  background: #096c54;
+  border-radius: 10px;
+  background: var(--button);
   display: grid;
   place-items: center;
 }
@@ -161,7 +168,7 @@ main {
 .brand svg {
   width: 29px;
   fill: none;
-  stroke: #fff;
+  stroke: var(--on-button);
   stroke-width: 2.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -203,7 +210,7 @@ main {
   display: flex;
   background: var(--surface);
   padding: 4px;
-  border-radius: 11px;
+  border-radius: 10px;
   margin-bottom: 23px;
 }
 
@@ -218,7 +225,7 @@ main {
 .tabs button[aria-pressed="true"] {
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 1px 5px #172e261c;
+  box-shadow: inset 0 0 0 1px var(--rule);
   font-weight: 650;
 }
 
@@ -274,12 +281,11 @@ input::placeholder {
 dialog {
   background: var(--panel);
   border: 1px solid var(--rule);
-  border-radius: 18px;
+  border-radius: 10px;
 }
 
 .preview {
   padding: clamp(18px, 2.5vw, 34px);
-  box-shadow: var(--lift);
   overflow: hidden;
 }
 
@@ -304,7 +310,7 @@ dialog {
 
 .preview-readings strong {
   font-size: 1.8rem;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -366,7 +372,6 @@ canvas {
 
 .chart-panel {
   padding: clamp(16px, 2.2vw, 28px);
-  box-shadow: var(--lift);
 }
 
 .card-head .meta {
@@ -456,9 +461,11 @@ canvas {
 }
 
 .member-card .reading {
-  font-size: 1.95rem;
-  line-height: 1.25;
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.2;
   margin: 9px 0 0;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -486,11 +493,11 @@ dialog {
   color: var(--ink);
   padding: 24px;
   width: min(400px, 90vw);
-  box-shadow: var(--lift);
+  box-shadow: var(--overlay);
 }
 
 dialog::backdrop {
-  background: #09191377;
+  background: #0d0a0899;
 }
 
 dialog h2 {
