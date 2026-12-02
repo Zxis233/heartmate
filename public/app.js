@@ -531,8 +531,7 @@ function render() {
   });
   const hasData = [...traces.values()].some((s) => s.points.length);
   const minutes = Math.floor((now - started) / 60);
-  $("elapsed").textContent =
-    minutes < 1 ? "刚开" : "已开 " + minutes + " 分钟";
+  $("elapsed").textContent = minutes < 1 ? "刚开" : "已开 " + minutes + " 分钟";
   $("period").textContent = hhmm(start) + " – " + hhmm(end);
   $("empty-chart").hidden = hasData;
   $("total-chart").classList.toggle("blank", !hasData);

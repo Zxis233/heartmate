@@ -316,7 +316,13 @@ export class HeartRoom extends DurableObject {
             id,
             bucket,
           );
-        else this.sql.exec("INSERT INTO chunks VALUES (?, ?, ?)", id, bucket, data);
+        else
+          this.sql.exec(
+            "INSERT INTO chunks VALUES (?, ?, ?)",
+            id,
+            bucket,
+            data,
+          );
         for (const peer of this.ctx.getWebSockets())
           send(peer, { type: "archived", id, points });
       }

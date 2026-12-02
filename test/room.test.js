@@ -191,7 +191,9 @@ test(
     assert.equal((await returned.take("welcome")).session, welcome[0].session);
     await sleep(2100);
     returned.send({ type: "history", after: 0 });
-    assert.deepEqual((await returned.take("history")).rows[0].points, [revised]);
+    assert.deepEqual((await returned.take("history")).rows[0].points, [
+      revised,
+    ]);
     returned.send({ type: "leave" });
     await returned.take("left");
     await sleep(2800);
