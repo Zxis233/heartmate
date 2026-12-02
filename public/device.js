@@ -1,3 +1,9 @@
+// Keep in sync with the range accepted by src/worker.js.
+export const minBpm = 25;
+export const maxBpm = 250;
+export const plausible = (bpm) =>
+  Number.isInteger(bpm) && bpm >= minBpm && bpm <= maxBpm;
+
 export function readBpm(value) {
   if (!value || value.byteLength < 2) return null;
   if (value.getUint8(0) & 1)
@@ -13,7 +19,7 @@ export class HeartSensor {
     this.onChange = onChange;
     this.measure = (e) => {
       const bpm = readBpm(e.target.value);
-      if (bpm) onSample(bpm);
+      if (plausible(bpm)) onSample(bpm);
     };
     this.lost = () => this.stop("手环已断开");
   }

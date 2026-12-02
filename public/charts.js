@@ -3,16 +3,16 @@ const chartFont = '"MiSans VF", "Microsoft YaHei", system-ui, sans-serif';
 export const themes = {
   light: {
     bg: "#ffffff",
-    ink: "#172a24",
-    text: "#526860",
-    grid: "#dae4df",
+    ink: "#1f1419",
+    text: "#63545b",
+    grid: "#f0e4ea",
     colors: ["#0072b2", "#c44900", "#007f68", "#8055a2", "#946b00"],
   },
   dark: {
-    bg: "#151a22",
-    ink: "#edf5f1",
-    text: "#b9c9c3",
-    grid: "#34404a",
+    bg: "#1e1419",
+    ink: "#fbeff4",
+    text: "#cdb8c2",
+    grid: "#33252b",
     colors: ["#69bfff", "#ff916b", "#4bd3ad", "#c59af2", "#e9c45f"],
   },
 };

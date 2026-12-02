@@ -1,31 +1,35 @@
 :root {
   color-scheme: light;
-  --page: #f4f7f6;
-  --panel: #fff;
-  --surface: #edf2ef;
-  --ink: #172a24;
-  --sub: #526860;
-  --muted: #596e65;
-  --rule: #d6e0db;
-  --accent: #08644e;
-  --button: #08644e;
-  --on-button: #fff;
-  --lift: 0 12px 42px #183b2710;
+  --page: #fbf5f8;
+  --panel: #ffffff;
+  --surface: #f6eaf0;
+  --ink: #1f1419;
+  --sub: #63545b;
+  --muted: #6f6068;
+  --rule: #ecdde4;
+  --accent: #be185d;
+  --button: #be185d;
+  --button-hover: #9d174d;
+  --on-button: #ffffff;
+  --warn: #c2341f;
+  --overlay: 0 24px 60px #1f141926;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #10161c;
-  --panel: #151a22;
-  --surface: #202b32;
-  --ink: #edf5f1;
-  --sub: #b9c9c3;
-  --muted: #a4b8b0;
-  --rule: #354149;
-  --accent: #70dbb3;
-  --button: #8de5c2;
-  --on-button: #11291e;
-  --lift: none;
+  --page: #161012;
+  --panel: #1e1419;
+  --surface: #2a1d23;
+  --ink: #fbeff4;
+  --sub: #cdb8c2;
+  --muted: #a5929b;
+  --rule: #3a2a31;
+  --accent: #f472b6;
+  --button: #f472b6;
+  --button-hover: #f9a8d4;
+  --on-button: #2a0a19;
+  --warn: #ff8a7a;
+  --overlay: 0 24px 60px #00000080;
 }
 
 * {
@@ -54,14 +58,14 @@ p {
 }
 
 h1 {
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   line-height: 1.2;
   font-size: clamp(2.2rem, 3.4vw, 3.6rem);
 }
 
 h2 {
   font-size: 1.2rem;
-  letter-spacing: -0.035em;
+  letter-spacing: 0;
 }
 
 button,
@@ -80,7 +84,7 @@ button,
 select,
 input {
   border: 1px solid var(--rule);
-  border-radius: 9px;
+  border-radius: 8px;
   background: var(--panel);
   padding: 0.57rem 0.95rem;
 }
@@ -110,6 +114,11 @@ button:disabled {
   border-color: transparent;
 }
 
+.primary:hover:not(:disabled) {
+  border-color: transparent;
+  background: var(--button-hover);
+}
+
 .mast {
   height: 76px;
   border-bottom: 1px solid var(--rule);
@@ -129,10 +138,7 @@ main {
 .actions,
 .card-head,
 .room-head,
-.members-head,
-.room-status,
-.room-code,
-.legend {
+.room-status {
   display: flex;
   align-items: center;
 }
@@ -146,14 +152,14 @@ main {
   gap: 10px;
   font-size: 1.5rem;
   font-weight: 750;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.03em;
 }
 
 .brand-mark {
   width: 36px;
   height: 36px;
-  border-radius: 11px;
-  background: #096c54;
+  border-radius: 10px;
+  background: var(--button);
   display: grid;
   place-items: center;
 }
@@ -161,7 +167,7 @@ main {
 .brand svg {
   width: 29px;
   fill: none;
-  stroke: #fff;
+  stroke: var(--on-button);
   stroke-width: 2.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -203,7 +209,7 @@ main {
   display: flex;
   background: var(--surface);
   padding: 4px;
-  border-radius: 11px;
+  border-radius: 10px;
   margin-bottom: 23px;
 }
 
@@ -218,7 +224,7 @@ main {
 .tabs button[aria-pressed="true"] {
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 1px 5px #172e261c;
+  box-shadow: inset 0 0 0 1px var(--rule);
   font-weight: 650;
 }
 
@@ -274,18 +280,16 @@ input::placeholder {
 dialog {
   background: var(--panel);
   border: 1px solid var(--rule);
-  border-radius: 18px;
+  border-radius: 10px;
 }
 
 .preview {
   padding: clamp(18px, 2.5vw, 34px);
-  box-shadow: var(--lift);
   overflow: hidden;
 }
 
 .card-head,
-.room-head,
-.members-head {
+.room-head {
   justify-content: space-between;
   gap: 14px;
 }
@@ -304,7 +308,7 @@ dialog {
 
 .preview-readings strong {
   font-size: 1.8rem;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -325,39 +329,110 @@ canvas {
 }
 
 #room {
-  padding: 36px 0 46px;
+  padding: 32px 0 46px;
 }
 
-.room-head h1 {
-  font-size: 2.35rem;
+.room-head {
+  align-items: flex-end;
+  flex-wrap: wrap;
 }
 
-.room-code {
-  color: var(--muted);
-  font-size: 0.85rem;
-  gap: 8px;
-  margin-bottom: 6px;
+.room-title h1 {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--sub);
 }
 
 #copy-code {
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  padding: 2px 7px;
-  background: var(--surface);
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink);
+  font-size: clamp(2.6rem, 4vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
-.actions,
-.legend {
+#code-text {
+  overflow-wrap: anywhere;
+}
+
+.copy-label {
+  display: grid;
+  margin-inline-start: auto;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-align: start;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.copy-label > span {
+  grid-area: 1 / 1;
+}
+
+#copy-confirmation,
+#copy-code[data-copied] .copy-label > :first-child {
+  opacity: 0;
+}
+
+#copy-code[data-copied] #copy-confirmation {
+  opacity: 1;
+}
+
+#copy-code:hover .copy-label,
+#copy-code[data-copied] .copy-label {
+  color: var(--accent);
+}
+
+#copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.room-title .meta {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.room-head .actions .meta {
+  margin-right: 6px;
+}
+
+.actions {
   gap: 8px;
   flex-wrap: wrap;
 }
 
 .room-status {
   gap: 16px;
-  margin: 12px 0 19px;
-  min-height: 22px;
+  margin: 14px 0;
   flex-wrap: wrap;
+}
+
+.room-status:not(:has(:not(:empty))) {
+  display: none;
+}
+
+#network:not(:empty) {
+  color: var(--warn);
+  font-weight: 600;
 }
 
 #notice:not(:empty) {
@@ -366,29 +441,11 @@ canvas {
 
 .chart-panel {
   padding: clamp(16px, 2.2vw, 28px);
-  box-shadow: var(--lift);
+  margin-top: 28px;
 }
 
 .card-head .meta {
   margin-top: 3px;
-}
-
-.legend {
-  margin: 16px 0 4px;
-  min-height: 32px;
-}
-
-.legend button {
-  font-size: 0.87rem;
-  padding: 3px 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--surface);
 }
 
 .swatch {
@@ -397,6 +454,7 @@ canvas {
 
 .plot-wrap {
   position: relative;
+  margin-top: 14px;
 }
 
 #total-chart {
@@ -404,14 +462,15 @@ canvas {
   cursor: crosshair;
 }
 
+#total-chart.blank {
+  display: none;
+}
+
 #empty-chart {
-  position: absolute;
-  top: 45%;
-  left: 50%;
-  transform: translateX(-50%);
+  padding: 56px 0;
+  text-align: center;
   color: var(--muted);
-  font-size: 0.93rem;
-  pointer-events: none;
+  font-size: 0.95rem;
 }
 
 .inspector {
@@ -423,54 +482,121 @@ canvas {
   font-variant-numeric: tabular-nums;
 }
 
-.members-head {
-  margin: 25px 0 12px;
+.cards-foot {
+  margin-top: 8px;
+}
+
+.cards-foot:not(:has(:not([hidden]))) {
+  display: none;
+}
+
+.cards-foot .quiet {
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  color: var(--muted);
 }
 
 #cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
+  margin-top: 22px;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  border: 1px dashed var(--rule);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .member-card {
   min-width: 0;
   padding: 15px;
+  cursor: pointer;
+}
+
+.member-card:hover {
+  border-color: var(--muted);
+}
+
+.member-card:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.member-card.self {
+  background: var(--surface);
+}
+
+.member-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .member-card header {
   display: flex;
-  justify-content: space-between;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
   font-size: 0.92rem;
+  min-height: 26px;
 }
 
-.member-card strong {
+.member-card .member-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 650;
   overflow-wrap: anywhere;
 }
 
+.tag {
+  font-size: 0.72rem;
+  font-weight: 650;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-button);
+}
+
+.member-card.idle .reading {
+  color: var(--muted);
+  font-weight: 400;
+}
+
 .member-card .reading {
-  font-size: 1.95rem;
-  line-height: 1.25;
-  margin: 9px 0 0;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 10px 0 0;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.member-card small {
-  font-size: 0.77rem;
+.member-card .reading small {
+  margin-left: 5px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .member-card canvas {
-  height: 85px;
-  margin-top: 7px;
+  height: 70px;
+  margin-top: 8px;
 }
 
 .member-card .meta {
   font-size: 0.8rem;
+  min-height: 1.3em;
 }
 
 .member-state {
+  margin-left: auto;
   color: var(--muted);
   white-space: nowrap;
   font-size: 0.8rem;
@@ -480,11 +606,11 @@ dialog {
   color: var(--ink);
   padding: 24px;
   width: min(400px, 90vw);
-  box-shadow: var(--lift);
+  box-shadow: var(--overlay);
 }
 
 dialog::backdrop {
-  background: #09191377;
+  background: #0d0a0899;
 }
 
 dialog h2 {
@@ -536,10 +662,24 @@ dialog .actions {
   #total-chart {
     height: 245px;
   }
+
+  #cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  }
+
+  .slot {
+    display: none;
+  }
 }
 
-.member-name {
-  font-weight: 650;
-  padding: 0 0.3em;
-  overflow-wrap: anywhere;
+button.member-name {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+}
+
+button.member-name:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
 }

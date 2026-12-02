@@ -3,12 +3,14 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { unstable_dev } from "wrangler";
 import { Trace } from "../public/charts.js";
-import { readBpm } from "../public/device.js";
+import { plausible, readBpm } from "../public/device.js";
 
 test("heart rate notifications and overlapping minute batches", () => {
   assert.equal(readBpm(new DataView(Uint8Array.of(0, 73).buffer)), 73);
   assert.equal(readBpm(new DataView(Uint8Array.of(1, 2, 1).buffer)), 258);
   assert.equal(readBpm(new DataView(Uint8Array.of(1, 2).buffer)), null);
+  assert.ok(plausible(25) && plausible(250));
+  assert.ok(!plausible(24) && !plausible(251) && !plausible(258));
   const trace = new Trace();
   trace.add([[3, 72, 0]]);
   trace.add([
@@ -114,6 +116,7 @@ test(
       peer = five[1];
     first.send({ type: "device", on: true });
     const second = Math.floor(Date.now() / 1000);
+    first.send({ type: "point", point: [second - 1, 255, 1] });
     const point = [second, 82, 1];
     first.send({ type: "point", point });
     assert.deepEqual((await peer.take("point")).point, point);
@@ -132,6 +135,21 @@ test(
     assert.equal(history.rows.length, 1);
     assert.deepEqual(history.rows[0].points, [point]);
 
+    // A later revision of an already-paged minute must reach readers that
+    // resume from their cursor.
+    const revised = [second, 83, 1];
+    first.send({ ...archive, points: [revised], revision: second + 1 });
+    await first.take("ack", (m) => m.revision === second + 1);
+    peer.send({ type: "history", after: history.cursor });
+    const delta = await peer.take("history");
+    assert.equal(delta.rows.length, 1);
+    assert.deepEqual(delta.rows[0].points, [revised]);
+    assert.ok(delta.cursor > history.cursor);
+    peer.send({ type: "history", after: delta.cursor });
+    const idle = await peer.take("history");
+    assert.equal(idle.rows.length, 0);
+    assert.equal(idle.cursor, delta.cursor);
+
     const resumed = join("回来的成员", first.token);
     assert.equal((await resumed.take("welcome")).id, welcome[0].id);
     peer.send({ type: "leave" });
@@ -148,7 +166,23 @@ test(
     const newStyle = after.members.find((v) => v.id === newer.id);
     assert.equal(oldStyle.color, newStyle.color);
     assert.notEqual(oldStyle.style, newStyle.style);
-    for (const c of [resumed, replacement, ...five.slice(2)]) {
+
+    // Leaving and returning with the remembered token restores the same seat.
+    const third = five[2];
+    third.send({ type: "leave" });
+    await third.take("left");
+    const back = join("成员2", third.token);
+    assert.equal((await back.take("welcome")).id, welcome[2].id);
+    // If the old colour was handed out meanwhile, the returning member gets a
+    // fresh seat but can still claim the earlier one's unsent samples.
+    const fifth = five[4];
+    fifth.send({ type: "leave" });
+    await fifth.take("left");
+    const again = join("成员1", peer.token);
+    const rejoined = await again.take("welcome");
+    assert.notEqual(rejoined.id, welcome[1].id);
+    assert.deepEqual(rejoined.previous, [welcome[1].id]);
+    for (const c of [resumed, replacement, back, again, five[3]]) {
       c.send({ type: "leave" });
       await c.take("left");
     }
@@ -157,7 +191,9 @@ test(
     assert.equal((await returned.take("welcome")).session, welcome[0].session);
     await sleep(2100);
     returned.send({ type: "history", after: 0 });
-    assert.deepEqual((await returned.take("history")).rows[0].points, [point]);
+    assert.deepEqual((await returned.take("history")).rows[0].points, [
+      revised,
+    ]);
     returned.send({ type: "leave" });
     await returned.take("left");
     await sleep(2800);
