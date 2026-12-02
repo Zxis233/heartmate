@@ -8,7 +8,7 @@ import {
   hhmm,
   hms,
 } from "./charts.js";
-import { HeartSensor } from "./device.js";
+import { HeartSensor, plausible } from "./device.js";
 
 const $ = (id) => document.getElementById(id);
 function node(tag, text, cls) {
@@ -106,8 +106,13 @@ function loadQueue(previous) {
     const id = key.slice(prefix.length).split(".")[0];
     if (!owned.has(id)) continue;
     try {
-      const pts = JSON.parse(localStorage.getItem(key));
-      if (Array.isArray(pts) && pts.length) {
+      // Samples saved by older versions may fall outside the accepted range,
+      // and the server closes the socket on an invalid archive.
+      const pts = JSON.parse(localStorage.getItem(key))?.filter?.((p) =>
+        plausible(p?.[1]),
+      );
+      if (!pts?.length) localStorage.removeItem(key);
+      else {
         const trace = new Trace();
         trace.add(pts);
         trace.add(pending.get(key) || []);

@@ -3,12 +3,14 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { unstable_dev } from "wrangler";
 import { Trace } from "../public/charts.js";
-import { readBpm } from "../public/device.js";
+import { plausible, readBpm } from "../public/device.js";
 
 test("heart rate notifications and overlapping minute batches", () => {
   assert.equal(readBpm(new DataView(Uint8Array.of(0, 73).buffer)), 73);
   assert.equal(readBpm(new DataView(Uint8Array.of(1, 2, 1).buffer)), 258);
   assert.equal(readBpm(new DataView(Uint8Array.of(1, 2).buffer)), null);
+  assert.ok(plausible(25) && plausible(250));
+  assert.ok(!plausible(24) && !plausible(251) && !plausible(258));
   const trace = new Trace();
   trace.add([[3, 72, 0]]);
   trace.add([
@@ -114,6 +116,7 @@ test(
       peer = five[1];
     first.send({ type: "device", on: true });
     const second = Math.floor(Date.now() / 1000);
+    first.send({ type: "point", point: [second - 1, 255, 1] });
     const point = [second, 82, 1];
     first.send({ type: "point", point });
     assert.deepEqual((await peer.take("point")).point, point);

@@ -3,6 +3,9 @@ import { DurableObject } from "cloudflare:workers";
 const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const codePattern = /^\/api\/rooms\/([2-9A-HJ-NP-Z]{3,8})$/;
 const grace = 20_000;
+// Keep in sync with public/device.js.
+const minBpm = 25;
+const maxBpm = 250;
 
 function json(data, status = 200) {
   return Response.json(data, {
@@ -255,8 +258,8 @@ export class HeartRoom extends DurableObject {
       p[0] >= Math.floor(a.started / 1000) &&
       p[0] <= Math.floor(now / 1000) + 5 &&
       Number.isInteger(p[1]) &&
-      p[1] > 0 &&
-      p[1] <= 65535 &&
+      p[1] >= minBpm &&
+      p[1] <= maxBpm &&
       (p[2] === 0 || p[2] === 1);
     if (msg.type === "point" && valid(msg.point) && a.device) {
       this.trimTail(now);
