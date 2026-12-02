@@ -18,6 +18,12 @@ function node(tag, text, cls) {
   return el;
 }
 const sessionKey = "heartmate.session";
+// Same browser + same room + same nickname returns to the earlier seat.
+const seatsKey = "heartmate.seats";
+const seatTtl = 24 * 3600_000;
+// Hide departed members once their latest reading is older than this.
+const leftAfter = 60;
+let seatLock = null;
 let entryMode = "create",
   current = null,
   socket = null,
@@ -33,7 +39,8 @@ let started = 0,
   selected = null,
   layout,
   historyReady = false,
-  historyCursor = 0;
+  historyCursor = 0,
+  showLeft = false;
 let traces = new Map(),
   cardViews = new Map(),
   lastSeen = 0,
@@ -74,7 +81,7 @@ $("entry-form").onsubmit = async (e) => {
     } else if (!/^[2-9A-HJ-NP-Z]{3,8}$/.test(code))
       throw new Error("请输入 3 至 8 位的有效房间号");
     localStorage.setItem("heartmate.nickname", name);
-    current = { name, code, token: crypto.randomUUID() };
+    current = { name, code, token: await claimSeat(code, name) };
     connect();
   } catch (err) {
     $("entry-status").textContent = err.message;
@@ -86,6 +93,65 @@ function send(data) {
   if (socket?.readyState !== WebSocket.OPEN) return false;
   socket.send(JSON.stringify(data));
   return true;
+}
+function seats() {
+  try {
+    const all = JSON.parse(localStorage.getItem(seatsKey)) || {};
+    for (const key of Object.keys(all))
+      if (!(all[key]?.used > Date.now() - seatTtl)) delete all[key];
+    return all;
+  } catch {
+    return {};
+  }
+}
+const seatKey = (code, name) => code + "/" + name;
+const lockName = (token) => "heartmate.seat." + token;
+// The Web Locks API tells us whether another tab is already sitting in the
+// saved seat; taking it over would kick that tab out of the room.
+async function claimSeat(code, name) {
+  let token = seats()[seatKey(code, name)]?.token;
+  if (!/^[a-f0-9-]{36}$/.test(token ?? "")) token = null;
+  if (token && navigator.locks) {
+    const { held = [] } = await navigator.locks.query();
+    if (held.some((l) => l.name === lockName(token))) token = null;
+  }
+  token ??= crypto.randomUUID();
+  holdSeat(token);
+  return token;
+}
+function holdSeat(token) {
+  if (seatLock?.token === token || !navigator.locks) return;
+  releaseSeat();
+  let release;
+  const done = new Promise((resolve) => (release = resolve));
+  seatLock = { token, release };
+  navigator.locks.request(lockName(token), () => done).catch(() => {});
+}
+function releaseSeat() {
+  seatLock?.release();
+  seatLock = null;
+}
+function saveSeats(all) {
+  try {
+    localStorage.setItem(seatsKey, JSON.stringify(all));
+  } catch {}
+}
+function rememberSeat() {
+  if (!current) return;
+  const all = seats();
+  for (const key of Object.keys(all))
+    if (all[key].token === current.token) delete all[key];
+  all[seatKey(current.code, current.name)] = {
+    token: current.token,
+    used: Date.now(),
+  };
+  saveSeats(all);
+}
+function forgetSeat(token) {
+  const all = seats();
+  for (const key of Object.keys(all))
+    if (all[key].token === token) delete all[key];
+  saveSeats(all);
 }
 function status(message) {
   $("notice").textContent = message;
@@ -222,11 +288,13 @@ function connect() {
           if (key.startsWith(expiredPrefix)) localStorage.removeItem(key);
         }
       }
+      if (m.reason === "closed") forgetSeat(current.token);
       exitRoom(m.message);
       return;
     }
     if (m.type === "welcome") {
       if (instance && instance !== m.session) {
+        forgetSeat(current.token);
         exitRoom("上一次房间已结束");
         return;
       }
@@ -242,6 +310,7 @@ function connect() {
         sessionKey,
         JSON.stringify({ ...current, instance }),
       );
+      rememberSeat();
       $("lobby").hidden = true;
       $("room").hidden = false;
       $("entry-status").textContent = "";
@@ -305,6 +374,7 @@ function connect() {
 }
 function exitRoom(message = "") {
   clearTimeout(reconnectTimer);
+  releaseSeat();
   const old = socket;
   socket = null;
   mounted = false;
@@ -325,6 +395,7 @@ function exitRoom(message = "") {
   started = lastSeen = retry = historyCursor = 0;
   nextBreak = true;
   leaveRequested = false;
+  showLeft = false;
   focus = selected = null;
   members = [];
   traces = new Map();
@@ -368,6 +439,7 @@ $("rename-form").onsubmit = (event) => {
   if (!name) return $("new-name").focus();
   current.name = name;
   sessionStorage.setItem(sessionKey, JSON.stringify({ ...current, instance }));
+  rememberSeat();
   localStorage.setItem("heartmate.nickname", name);
   $("nickname").value = name;
   send({ type: "rename", name });
@@ -415,7 +487,7 @@ function buildMembers() {
     canvas.setAttribute("aria-label", m.name + "的心率曲线");
     card.append(head, reading, stamp, canvas);
     $("cards").append(card);
-    cardViews.set(m.id, { reading, stamp, canvas, state });
+    cardViews.set(m.id, { card, reading, stamp, canvas, state });
   }
   $("count").textContent =
     members.filter((m) => m.online).length + " / 5 人在线";
@@ -449,10 +521,18 @@ function render() {
       info.append(node("span", m.name + "  " + (p ? p[1] + " BPM" : "无数据")));
     }
   } else info.textContent = "点选时刻查看全员读数";
+  let collapsed = 0;
   for (const m of members) {
     const v = cardViews.get(m.id);
     if (!v) continue;
     const latest = traces.get(m.id)?.points.at(-1);
+    // Departed members keep their curves in the total chart and the export;
+    // only their cards fold away once they have nothing recent to show.
+    const stale =
+      m.id !== self && !m.online && !(latest && now - latest[0] <= leftAfter);
+    if (stale) collapsed++;
+    v.card.hidden = stale && !showLeft;
+    if (v.card.hidden) continue;
     const online = m.id === self ? sensor.active : m.device && !!socket;
     const fresh = online && latest && now - latest[0] <= 8;
     v.state.textContent = !m.online
@@ -469,6 +549,12 @@ function render() {
     v.stamp.textContent = latest ? "更新于 " + hms(latest[0]) : "等待心率读数";
     draw(v.canvas, [m], traces, axisStart, end, { small: true, palette: t });
   }
+  const toggle = $("toggle-left");
+  toggle.hidden = !collapsed;
+  toggle.textContent = showLeft
+    ? "收起已离开成员"
+    : "显示已离开成员（" + collapsed + "）";
+  toggle.setAttribute("aria-pressed", showLeft);
 }
 function schedule() {
   if (frame) return;
@@ -479,6 +565,10 @@ function schedule() {
 }
 $("range").onchange = () => {
   selected = null;
+  schedule();
+};
+$("toggle-left").onclick = () => {
+  showLeft = !showLeft;
   schedule();
 };
 $("total-chart").onclick = (e) => {
@@ -612,6 +702,7 @@ try {
   if (saved?.code && saved.token && saved.name) {
     current = saved;
     instance = saved.instance;
+    holdSeat(saved.token);
     $("enter").disabled = true;
     $("entry-status").textContent = "正在恢复房间…";
     connect();

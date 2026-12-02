@@ -166,7 +166,23 @@ test(
     const newStyle = after.members.find((v) => v.id === newer.id);
     assert.equal(oldStyle.color, newStyle.color);
     assert.notEqual(oldStyle.style, newStyle.style);
-    for (const c of [resumed, replacement, ...five.slice(2)]) {
+
+    // Leaving and returning with the remembered token restores the same seat.
+    const third = five[2];
+    third.send({ type: "leave" });
+    await third.take("left");
+    const back = join("成员2", third.token);
+    assert.equal((await back.take("welcome")).id, welcome[2].id);
+    // If the old colour was handed out meanwhile, the returning member gets a
+    // fresh seat but can still claim the earlier one's unsent samples.
+    const fifth = five[4];
+    fifth.send({ type: "leave" });
+    await fifth.take("left");
+    const again = join("成员1", peer.token);
+    const rejoined = await again.take("welcome");
+    assert.notEqual(rejoined.id, welcome[1].id);
+    assert.deepEqual(rejoined.previous, [welcome[1].id]);
+    for (const c of [resumed, replacement, back, again, five[3]]) {
       c.send({ type: "leave" });
       await c.take("left");
     }

@@ -427,6 +427,12 @@ canvas {
   margin: 25px 0 12px;
 }
 
+.members-head .quiet {
+  font-size: 0.8rem;
+  padding: 3px 10px;
+  color: var(--muted);
+}
+
 #cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
