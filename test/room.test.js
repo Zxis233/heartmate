@@ -135,6 +135,21 @@ test(
     assert.equal(history.rows.length, 1);
     assert.deepEqual(history.rows[0].points, [point]);
 
+    // A later revision of an already-paged minute must reach readers that
+    // resume from their cursor.
+    const revised = [second, 83, 1];
+    first.send({ ...archive, points: [revised], revision: second + 1 });
+    await first.take("ack", (m) => m.revision === second + 1);
+    peer.send({ type: "history", after: history.cursor });
+    const delta = await peer.take("history");
+    assert.equal(delta.rows.length, 1);
+    assert.deepEqual(delta.rows[0].points, [revised]);
+    assert.ok(delta.cursor > history.cursor);
+    peer.send({ type: "history", after: delta.cursor });
+    const idle = await peer.take("history");
+    assert.equal(idle.rows.length, 0);
+    assert.equal(idle.cursor, delta.cursor);
+
     const resumed = join("回来的成员", first.token);
     assert.equal((await resumed.take("welcome")).id, welcome[0].id);
     peer.send({ type: "leave" });
@@ -160,7 +175,7 @@ test(
     assert.equal((await returned.take("welcome")).session, welcome[0].session);
     await sleep(2100);
     returned.send({ type: "history", after: 0 });
-    assert.deepEqual((await returned.take("history")).rows[0].points, [point]);
+    assert.deepEqual((await returned.take("history")).rows[0].points, [revised]);
     returned.send({ type: "leave" });
     await returned.take("left");
     await sleep(2800);

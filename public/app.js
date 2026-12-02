@@ -32,7 +32,8 @@ let started = 0,
   focus = null,
   selected = null,
   layout,
-  historyReady = false;
+  historyReady = false,
+  historyCursor = 0;
 let traces = new Map(),
   cardViews = new Map(),
   lastSeen = 0,
@@ -253,7 +254,7 @@ function connect() {
       loadQueue(m.previous || []);
       flush(true);
       if (sensor.active) send({ type: "device", on: true });
-      send({ type: "history", after: 0 });
+      send({ type: "history", after: historyCursor });
       schedule();
     } else if (m.type === "roster") {
       members = m.members.sort(
@@ -270,6 +271,7 @@ function connect() {
       schedule();
     } else if (m.type === "history") {
       for (const r of m.rows) add(r.id, r.points);
+      if (Number.isSafeInteger(m.cursor)) historyCursor = m.cursor;
       if (m.next !== null) send({ type: "history", after: m.next });
       else historyReady = true;
       schedule();
@@ -320,7 +322,7 @@ function exitRoom(message = "") {
   $("export-title").value = "";
   $("rename-dialog").close();
   self = instance = prefix = "";
-  started = lastSeen = retry = 0;
+  started = lastSeen = retry = historyCursor = 0;
   nextBreak = true;
   leaveRequested = false;
   focus = selected = null;

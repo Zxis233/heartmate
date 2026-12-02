@@ -307,12 +307,16 @@ export class HeartRoom extends DurableObject {
         [...merged.values()].sort((a, b) => a[0] - b[0]),
       );
       if (data !== prev?.points) {
-        this.sql.exec(
-          "INSERT INTO chunks VALUES (?, ?, ?) ON CONFLICT(member,bucket) DO UPDATE SET points=excluded.points",
-          id,
-          bucket,
-          data,
-        );
+        // History pages by rowid, so a revised chunk moves past every cursor
+        // already handed out and incremental readers pick it up again.
+        if (prev)
+          this.sql.exec(
+            "UPDATE chunks SET points=?, rowid=(SELECT MAX(rowid)+1 FROM chunks) WHERE member=? AND bucket=?",
+            data,
+            id,
+            bucket,
+          );
+        else this.sql.exec("INSERT INTO chunks VALUES (?, ?, ?)", id, bucket, data);
         for (const peer of this.ctx.getWebSockets())
           send(peer, { type: "archived", id, points });
       }
@@ -332,6 +336,7 @@ export class HeartRoom extends DurableObject {
         type: "history",
         rows: rows.map((r) => ({ id: r.id, points: JSON.parse(r.points) })),
         next: rows.length === 40 ? rows.at(-1).cursor : null,
+        cursor: rows.length ? rows.at(-1).cursor : msg.after,
       });
     } else if (msg.type === "rename" && typeof msg.name === "string") {
       const name = msg.name.trim();
